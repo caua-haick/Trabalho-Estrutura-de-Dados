@@ -3,6 +3,7 @@
 //
 
 #include "tipo_pet.h"
+#include "../pet/pet.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -249,68 +250,72 @@ void liberar_tipo_pet(lista_tipo_pet **p) {
     }
 }
 
-int Realizar_Processo_Tipo_Pet(lista_tipo_pet **p, processo **fila_tipo_pet) {
-    processo *aux;
+int Realizar_Processo_Tipo_Pet(lista_tipo_pet **p, processo **fila_tipo_pet, lista_pet **pets) {
+    processo *atual = proximo_processo(fila_tipo_pet);
     tipo_pet np;
     consulta c;
     atualizacao a;
-    int erros = 0;
-    int ok;
+    int ok = 0;
     int removidos;
 
-    while ((aux = proximo_processo(fila_tipo_pet)) != NULL) {
-        ok = 0;
-
-        if (strcmp(aux->nome, "inserir") == 0) {
-            if (!interpretar_insert_tipo_pet(aux->descricao, &np)) {
-                printf("[tipo_pet] Sintaxe invalida: %s\n", aux->descricao);
-            } else if (buscar_tipo_pet(p, np.codigo) != NULL) {
-                printf("[tipo_pet] Codigo %d ja existe, insercao ignorada.\n", np.codigo);
-            } else if (inserir_tipo_pet(p, &np)) {
-                printf("[tipo_pet] Inserido: codigo %d\n", np.codigo);
-                ok = 1;
-            }
-        } else if (strcmp(aux->nome, "mostrar") == 0) {
-            if (!interpretar_select_tipo_pet(aux->descricao, &c)) {
-                printf("[tipo_pet] Sintaxe invalida: %s\n", aux->descricao);
-            } else {
-                printf("[tipo_pet] %s\n", aux->descricao);
-                mostrar_tipo_pet(p, &c);
-                ok = 1;
-            }
-        } else if (strcmp(aux->nome, "atualizar") == 0) {
-            if (!interpretar_update_tipo_pet(aux->descricao, &a)) {
-                printf("[tipo_pet] Sintaxe invalida: %s\n", aux->descricao);
-            } else if (!atualizar_tipo_pet(p, &a)) {
-                printf("[tipo_pet] Codigo %d nao encontrado, nada atualizado.\n", a.codigo);
-            } else {
-                printf("[tipo_pet] Atualizado: codigo %d, campo %s\n", a.codigo, a.campo);
-                ok = 1;
-            }
-        } else if (strcmp(aux->nome, "remover") == 0) {
-            if (!interpretar_delete(aux->descricao, &c)) {
-                printf("[tipo_pet] Sintaxe invalida: %s\n", aux->descricao);
-            } else {
-                removidos = remover_tipo_pet(p, c.campo_filtro, c.valor_filtro);
-                if (removidos < 0) {
-                    printf("[tipo_pet] Campo %s nao pode ser usado no WHERE.\n", c.campo_filtro);
-                } else {
-                    printf("[tipo_pet] %d registro(s) removido(s) (%s = %d)\n",
-                           removidos, c.campo_filtro, c.valor_filtro);
-                    ok = 1;
-                }
-            }
-        } else {
-            printf("[tipo_pet] Processo desconhecido: %s\n", aux->nome);
-        }
-
-        if (!ok) {
-            erros++;
-        }
-        free(aux);
+    if (atual == NULL) {
+        return 0;
     }
 
-    return erros;
+    if (strcmp(atual->nome, "inserir") == 0) {
+        if (!interpretar_insert_tipo_pet(atual->descricao, &np)) {
+            printf("[tipo_pet] Sintaxe invalida: %s\n", atual->descricao);
+        } else if (buscar_tipo_pet(p, np.codigo) != NULL) {
+            printf("[tipo_pet] Codigo %d ja existe, insercao ignorada.\n", np.codigo);
+        } else if (inserir_tipo_pet(p, &np)) {
+            printf("[tipo_pet] Inserido: codigo %d\n", np.codigo);
+            ok = 1;
+        }
+    } else if (strcmp(atual->nome, "mostrar") == 0) {
+        if (!interpretar_select_tipo_pet(atual->descricao, &c)) {
+            printf("[tipo_pet] Sintaxe invalida: %s\n", atual->descricao);
+        } else {
+            printf("[tipo_pet] %s\n", atual->descricao);
+            mostrar_tipo_pet(p, &c);
+            ok = 1;
+        }
+    } else if (strcmp(atual->nome, "atualizar") == 0) {
+        if (!interpretar_update_tipo_pet(atual->descricao, &a)) {
+            printf("[tipo_pet] Sintaxe invalida: %s\n", atual->descricao);
+        } else if (!atualizar_tipo_pet(p, &a)) {
+            printf("[tipo_pet] Codigo %d nao encontrado, nada atualizado.\n", a.codigo);
+        } else {
+            printf("[tipo_pet] Atualizado: codigo %d, campo %s\n", a.codigo, a.campo);
+            ok = 1;
+        }
+    } else if (strcmp(atual->nome, "remover") == 0) {
+        if (!interpretar_delete(atual->descricao, &c)) {
+            printf("[tipo_pet] Sintaxe invalida: %s\n", atual->descricao);
+        } else if (strcmp(c.campo_filtro, "codigo") == 0 &&
+                   existe_pet_com(pets, "codigo_tipo_pet", c.valor_filtro)) {
+            printf("[tipo_pet] Codigo %d e usado por pets cadastrados, remocao recusada.\n", c.valor_filtro);
+        } else {
+            removidos = remover_tipo_pet(p, c.campo_filtro, c.valor_filtro);
+            if (removidos < 0) {
+                printf("[tipo_pet] Campo %s nao pode ser usado no WHERE.\n", c.campo_filtro);
+            } else if (removidos == 0) {
+                printf("[tipo_pet] Nenhum registro com %s = %d, nada removido.\n",
+                       c.campo_filtro, c.valor_filtro);
+            } else {
+                printf("[tipo_pet] %d registro(s) removido(s) (%s = %d)\n",
+                       removidos, c.campo_filtro, c.valor_filtro);
+                ok = 1;
+            }
+        }
+    } else {
+        printf("[tipo_pet] Processo desconhecido: %s\n", atual->nome);
+    }
+
+    free(atual);
+    if (!ok) {
+        return 1;
+    }
+    return 0;
 }
 
 int inserir_arvore_tipo_pet(arvore_tipo_pet **raiz, const tipo_pet *dados) {

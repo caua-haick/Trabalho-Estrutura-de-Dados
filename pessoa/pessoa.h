@@ -7,6 +7,9 @@
 
 #include "../processo/processo.h"
 
+/* declaracao antecipada: o tipo completo (lista_pet) esta em pet.h */
+struct lista_pet;
+
 #define ARQ_PESSOA "pessoa.bin"
 
 typedef struct pessoa {
@@ -50,12 +53,14 @@ int interpretar_select_pessoa(const char *descricao, consulta *c);
 
 int interpretar_update_pessoa(const char *descricao, atualizacao *a);
 
-int realizar_processo_pessoaa(lista_pessoa **p, processo **fila_pessoa);
+int Realizar_Processo_Pessoa(lista_pessoa **p, processo **fila_pessoa, struct lista_pet **pets);
 
 int inserir_arvore_pessoa(arvore_pessoa **raiz, const pessoa *dados);
 
 void mostrar_em_ordem_pessoa(arvore_pessoa **raiz);
 
 void liberar_arvore_pessoa(arvore_pessoa **raiz);
+
+int mostrar_pessoa_por_nome(lista_pessoa **p, consulta *c);
 
 #endif //TRABALHO_AJALMAR_PESSOA_H

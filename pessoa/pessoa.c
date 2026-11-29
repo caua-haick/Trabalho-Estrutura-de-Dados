@@ -3,6 +3,7 @@
 //
 
 #include "pessoa.h"
+#include "../pet/pet.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -332,7 +333,7 @@ int salvar_pessoa(lista_pessoa **p, const char *arquivo) {
 void liberar_pessoa(lista_pessoa **p) {
     lista_pessoa *aux;
 
-    while (!*p) {
+    while (*p != NULL) {
         aux = *p;
         *p = aux->prox;
         free(aux);
@@ -364,75 +365,76 @@ static int data_valida(const char *d) {
     return 1;
 }
 
-int realizar_processo_pessoaa(lista_pessoa **p, processo **fila_pessoa) {
-    processo *aux;
+int Realizar_Processo_Pessoa(lista_pessoa **p, processo **fila_pessoa, lista_pet **pets) {
+    processo *aux = proximo_processo(fila_pessoa);
     pessoa np;
     consulta c;
     atualizacao a;
-    int erros = 0;
-    int ok;
+    int ok = 0;
     int removidos;
 
-    while ((aux = proximo_processo(fila_pessoa)) != NULL) {
-        ok = 0;
-
-        if (strcmp(aux->nome, "inserir") == 0) {
-            if (!interpretar_insert_pessoa(aux->descricao, &np)) {
-                printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
-            } else if (!data_valida(np.nascimento)) {
-                printf("[pessoa] Nascimento invalido (use dd/mm/aaaa): %s\n", np.nascimento);
-            } else if (buscar_pessoa(p, np.codigo) != NULL) {
-                printf("[pessoa] Codigo %d ja existe, insercao ignorada.\n", np.codigo);
-            } else if (inserir_pessoa(p, &np)) {
-                printf("[pessoa] Inserida: codigo %d\n", np.codigo);
-                ok = 1;
-            }
-        } else if (strcmp(aux->nome, "mostrar") == 0) {
-            if (!interpretar_select_pessoa(aux->descricao, &c)) {
-                printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
-            } else {
-                printf("[pessoa] %s\n", aux->descricao);
-                mostrar_pessoa(p, &c);
-                ok = 1;
-            }
-        } else if (strcmp(aux->nome, "atualizar") == 0) {
-            if (!interpretar_update_pessoa(aux->descricao, &a)) {
-                printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
-            } else if (strcmp(a.campo, "nascimento") == 0 && !data_valida(a.valor_texto)) {
-                printf("[pessoa] Nascimento invalido (use dd/mm/aaaa): %s\n", a.valor_texto);
-            } else if (!atualizar_pessoa(p, &a)) {
-                printf("[pessoa] Codigo %d nao encontrado, nada atualizado.\n", a.codigo);
-            } else {
-                printf("[pessoa] Atualizada: codigo %d, campo %s\n", a.codigo, a.campo);
-                ok = 1;
-            }
-        } else if (strcmp(aux->nome, "remover") == 0) {
-            if (!interpretar_delete(aux->descricao, &c)) {
-                printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
-            } else {
-                removidos = remover_pessoa(p, c.campo_filtro, c.valor_filtro);
-                if (removidos < 0) {
-                    printf("[pessoa] Campo %s nao pode ser usado no WHERE.\n", c.campo_filtro);
-                } else if (removidos == 0) {
-                    printf("[pessoa] Nenhum registro com %s = %d, nada removido.\n",
-                           c.campo_filtro, c.valor_filtro);
-                }else {
-                    printf("[pessoa] %d registro(s) removido(s) (%s = %d)\n",
-                           removidos, c.campo_filtro, c.valor_filtro);
-                    ok = 1;
-                }
-            }
-        } else {
-            printf("[pessoa] Processo desconhecido: %s\n", aux->nome);
-        }
-
-        if (!ok) {
-            erros++;
-        }
-        free(aux);
+    if (aux == NULL) {
+        return 0;
     }
 
-    return erros;
+    if (strcmp(aux->nome, "inserir") == 0) {
+        if (!interpretar_insert_pessoa(aux->descricao, &np)) {
+            printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
+        } else if (!data_valida(np.nascimento)) {
+            printf("[pessoa] Nascimento invalido (use dd/mm/aaaa): %s\n", np.nascimento);
+        } else if (buscar_pessoa(p, np.codigo) != NULL) {
+            printf("[pessoa] Codigo %d ja existe, insercao ignorada.\n", np.codigo);
+        } else if (inserir_pessoa(p, &np)) {
+            printf("[pessoa] Inserida: codigo %d\n", np.codigo);
+            ok = 1;
+        }
+    } else if (strcmp(aux->nome, "mostrar") == 0) {
+        if (!interpretar_select_pessoa(aux->descricao, &c)) {
+            printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
+        } else {
+            printf("[pessoa] %s\n", aux->descricao);
+            mostrar_pessoa(p, &c);
+            ok = 1;
+        }
+    } else if (strcmp(aux->nome, "atualizar") == 0) {
+        if (!interpretar_update_pessoa(aux->descricao, &a)) {
+            printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
+        } else if (strcmp(a.campo, "nascimento") == 0 && !data_valida(a.valor_texto)) {
+            printf("[pessoa] Nascimento invalido (use dd/mm/aaaa): %s\n", a.valor_texto);
+        } else if (!atualizar_pessoa(p, &a)) {
+            printf("[pessoa] Codigo %d nao encontrado, nada atualizado.\n", a.codigo);
+        } else {
+            printf("[pessoa] Atualizada: codigo %d, campo %s\n", a.codigo, a.campo);
+            ok = 1;
+        }
+    } else if (strcmp(aux->nome, "remover") == 0) {
+        if (!interpretar_delete(aux->descricao, &c)) {
+            printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
+        } else if (strcmp(c.campo_filtro, "codigo") == 0 &&
+                   existe_pet_com(pets, "codigo_pessoa", c.valor_filtro)) {
+            printf("[pessoa] Codigo %d possui pets cadastrados, remocao recusada.\n", c.valor_filtro);
+        } else {
+            removidos = remover_pessoa(p, c.campo_filtro, c.valor_filtro);
+            if (removidos < 0) {
+                printf("[pessoa] Campo %s nao pode ser usado no WHERE.\n", c.campo_filtro);
+            } else if (removidos == 0) {
+                printf("[pessoa] Nenhum registro com %s = %d, nada removido.\n",
+                       c.campo_filtro, c.valor_filtro);
+            } else {
+                printf("[pessoa] %d registro(s) removido(s) (%s = %d)\n",
+                       removidos, c.campo_filtro, c.valor_filtro);
+                ok = 1;
+            }
+        }
+    } else {
+        printf("[pessoa] Processo desconhecido: %s\n", aux->nome);
+    }
+
+    free(aux);
+    if (!ok) {
+        return 1;
+    }
+    return 0;
 }
 
 int inserir_arvore_pessoa(arvore_pessoa **raiz, const pessoa *dados) {

@@ -6,6 +6,8 @@
 #define TRABALHO_AJALMAR_PET_H
 
 #include "../processo/processo.h"
+#include "../pessoa/pessoa.h"
+#include "../tipo_pet/tipo_pet.h"
 
 #define ARQ_PET "pet.bin"
 
@@ -49,12 +51,17 @@ int interpretar_select_pet(const char *descricao, consulta *c);
 
 int interpretar_update_pet(const char *descricao, atualizacao *a);
 
-int Realizar_Processo_Pet(lista_pet **p, processo **fila_pet);
+int existe_pet_com(lista_pet **p, const char *campo, int valor);
+
+int Realizar_Processo_Pet(lista_pet **p, processo **fila_pet,
+                          lista_pessoa **pessoas, lista_tipo_pet **tipos);
 
 int inserir_arvore_pet(arvore_pet **raiz, const pet *dados);
 
 void mostrar_em_ordem_pet(arvore_pet **raiz);
 
 void liberar_arvore_pet(arvore_pet **raiz);
+
+int mostrar_pet_por_nome(lista_pet **p, consulta *c);
 
 #endif //TRABALHO_AJALMAR_PET_H

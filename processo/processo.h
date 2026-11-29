@@ -13,6 +13,7 @@
 typedef struct processo {
     char nome[TAM_NOME];
     char descricao[TAM_DESC];
+    int ordem;
     struct processo *prox;
 } processo;
 
@@ -31,7 +32,7 @@ typedef struct atualizacao {
     char valor_texto[TAM_VALOR];
 } atualizacao;
 
-void inserir_processo(processo **inicio, char *nome, char *descricao);
+void inserir_processo(processo **inicio, char *nome, char *descricao, int ordem);
 
 int identificar_comando(const char *linha, char *operacao, char *tabela);
 
@@ -52,5 +53,7 @@ int interpretar_delete(const char *descricao, consulta *c);
 int campo_valido(const char *campo, const char *validos[], int qtd);
 
 int comparar_inteiros(int a, int b);
+
+processo **fila_mais_antiga(processo **a, processo **b, processo **c);
 
 #endif //TRABALHO_ESTRUTURA_DE_DADOS_PROCESSO_H

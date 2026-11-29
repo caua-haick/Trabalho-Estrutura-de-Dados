@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void inserir_processo(processo **inicio, char *nome, char *descricao) {
+void inserir_processo(processo **inicio, char *nome, char *descricao, int ordem) {
     processo *novo = (processo *) malloc(sizeof(processo));
     if (!novo) {
         printf("Erro em alocar memoria.\n");
@@ -19,6 +19,7 @@ void inserir_processo(processo **inicio, char *nome, char *descricao) {
     novo->nome[TAM_NOME - 1] = '\0';
     strncpy(novo->descricao, descricao, TAM_DESC - 1);
     novo->descricao[TAM_DESC - 1] = '\0';
+    novo->ordem = ordem;
     novo->prox = NULL;
 
     if (!*inicio) {
@@ -68,7 +69,7 @@ int ler_script(char *caminho, processo **fila) {
         }
 
         if (identificar_comando(linha, nome_processo, tabela)) {
-            inserir_processo(fila, nome_processo, linha);
+            inserir_processo(fila, nome_processo, linha, numero_linha);
         } else {
             printf("Aviso: comando nao reconhecido na linha %d\n", numero_linha);
         }
@@ -219,4 +220,19 @@ int comparar_inteiros(int a, int b) {
         return 1;
     }
     return 0;
+}
+
+processo **fila_mais_antiga(processo **a, processo **b, processo **c) {
+    processo **menor = NULL;
+
+    if (*a != NULL) {
+        menor = a;
+    }
+    if (*b != NULL && (menor == NULL || (*b)->ordem < (*menor)->ordem)) {
+        menor = b;
+    }
+    if (*c != NULL && (menor == NULL || (*c)->ordem < (*menor)->ordem)) {
+        menor = c;
+    }
+    return menor;
 }
