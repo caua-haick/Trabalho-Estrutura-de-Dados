@@ -78,7 +78,6 @@ int interpretar_select_tipo_pet(const char *descricao, consulta *c) {
     return 1;
 }
 
-<<<<<<< HEAD
 lista_tipo_pet *buscar_tipo_pet(lista_tipo_pet **p, int codigo) {
     lista_tipo_pet *aux = *p;
 
@@ -383,14 +382,4 @@ int mostrar_tipo_pet_por_nome(lista_tipo_pet **p, consulta *c) {
 
     liberar_arvore_tipo_pet(&raiz);
     return n;
-=======
-int interpretar_insert_tipo_pet(const char *descricao, tipo_pet *t) {
-    int fim = 0;
-
-    sscanf(descricao,
-           "INSERT INTO tipo_pet (codigo, nome) VALUES (%d, '%49[^']');%n",
-           &t->codigo, t->nome, &fim);
-
-    return fim > 0;
->>>>>>> main
 }

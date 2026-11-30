@@ -4,21 +4,12 @@
 
 #ifndef TRABALHO_AJALMAR_PET_H
 #define TRABALHO_AJALMAR_PET_H
-<<<<<<< HEAD
 
 #include "../processo/processo.h"
 #include "../pessoa/pessoa.h"
 #include "../tipo_pet/tipo_pet.h"
 
 #define ARQ_PET "pet.bin"
-=======
-#include "../processo/processo.h"
-typedef struct processos_pet {
-    char nome[50];
-    char descricao[50];
-    struct processos_pet *prox;
-} processos_pet;
->>>>>>> main
 
 typedef struct pet {
     int codigo;
@@ -42,7 +33,6 @@ int inserir_pet(lista_pet **p,pet *np);
 
 lista_pet *buscar_pet(lista_pet **p, int codigo);
 
-<<<<<<< HEAD
 int atualizar_pet(lista_pet **p, atualizacao *a);
 
 int mostrar_pet(lista_pet **p, consulta *c);
@@ -74,7 +64,4 @@ void liberar_arvore_pet(arvore_pet **raiz);
 
 int mostrar_pet_por_nome(lista_pet **p, consulta *c);
 
-=======
-void Realizar_Processo(processo **fila_pet);
->>>>>>> main
 #endif //TRABALHO_AJALMAR_PET_H
