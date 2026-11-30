@@ -32,6 +32,7 @@ typedef struct arvore_tipo_pet {
 int inserir_tipo_pet(lista_tipo_pet **p, tipo_pet *np);
 
 
+<<<<<<< HEAD
 lista_tipo_pet *buscar_tipo_pet(lista_tipo_pet **p, int codigo);
 
 int atualizar_tipo_pet(lista_tipo_pet **p, atualizacao *a);
@@ -57,3 +58,7 @@ int Realizar_Processo_Tipo_Pet(lista_tipo_pet **p, processo **fila_tipo_pet, str
 int mostrar_tipo_pet_por_nome(lista_tipo_pet **p, consulta *c);
 
 #endif //TRABALHO_AJALMAR_TIPO_PET_H
+=======
+int interpretar_insert_tipo_pet(const char *descricao, tipo_pet *t);
+#endif //TRABALHO_AJALMAR_TIPO_PET_H
+>>>>>>> main

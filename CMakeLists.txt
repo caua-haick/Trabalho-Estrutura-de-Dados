@@ -11,4 +11,6 @@ add_executable(TesteTrabalho main.c
         processo/processo.c
         processo/processo.h
         tipo_pet/tipo_pet.c
-        tipo_pet/tipo_pet.h)
+        tipo_pet/tipo_pet.h
+        processo/processo.c
+        processo/processo.h)
