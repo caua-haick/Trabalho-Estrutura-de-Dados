@@ -10,7 +10,7 @@
 #define TAM_LINHA 600
 #define TAM_VALOR 100
 
-/* nome do banco de dados que agrupa as tres tabelas (pessoa, pet, tipo_pet) */
+/* nome do banco de dados = nome da pasta onde ficam os .bin das tres tabelas (pessoa, pet, tipo_pet) */
 #define NOME_BANCO "cadastro"
 
 /* declaracoes antecipadas: os tipos completos estao em pessoa.h, pet.h e tipo_pet.h */
@@ -46,6 +46,13 @@ int identificar_comando(const char *linha, char *operacao, char *tabela);
 
 int ler_script(char *caminho, processo **fila);
 
+/* cria a pasta do banco (NOME_BANCO) se ela ainda nao existir; devolve 1 se a pasta esta pronta */
+int criar_banco(void);
+
+/* padroniza a linha: palavras reservadas em MAIUSCULAS, nomes de tabela/coluna em minusculas,
+ * e o texto entre aspas simples fica como esta. Assim "select * FROM Pessoa;" funciona. */
+void normalizar_comando(char *linha);
+
 /* corta a linha no primeiro "--" fora de aspas (comentario estilo SQL) e remove espacos do fim */
 void remover_comentario(char *linha);
 
@@ -68,18 +75,20 @@ int comparar_inteiros(int a, int b);
 
 processo **fila_mais_antiga(processo **a, processo **b, processo **c, processo **d);
 
-/* TRUNCATE TABLE <tabela>; -> devolve 1 e preenche "tabela" se a sintaxe estiver correta */
+/* TRUNCATE TABLE <tabela>;  (o ";" e obrigatorio) -> devolve 1 e preenche "tabela" se a sintaxe estiver correta */
 int interpretar_truncate(const char *descricao, char *tabela);
 
-/* DROP DATABASE <banco>; -> devolve 1 e preenche "banco" se a sintaxe estiver correta */
+/* DROP DATABASE <banco>;  (o ";" e obrigatorio) -> devolve 1 e preenche "banco" se a sintaxe estiver correta */
 int interpretar_drop_database(const char *descricao, char *banco);
 
-/* Apaga os dados (memoria + arquivo binario).
- * tabela = "pessoa", "pet" ou "tipo_pet" -> apaga so essa tabela (truncate)
- * tabela = NULL                          -> apaga as tres tabelas (drop database) */
-int apagar_dados(const char *tabela, struct lista_pessoa **pessoas,
-                 struct lista_pet **pets, struct lista_tipo_pet **tipos);
+/* apaga tudo que esta dentro de um arquivo binario (usado pelo truncate e pelo drop database) */
+int esvaziar_arquivo_binario(const char *arquivo);
 
+/* DROP DATABASE: esvazia as tres tabelas (memoria + arquivos binarios) */
+int apagar_banco(struct lista_pessoa **pessoas, struct lista_pet **pets,
+                 struct lista_tipo_pet **tipos);
+
+/* executa os processos da fila_banco (por enquanto, so o DROP DATABASE) */
 int Realizar_Processo_Banco(processo **fila_banco, struct lista_pessoa **pessoas,
                             struct lista_pet **pets, struct lista_tipo_pet **tipos);
 

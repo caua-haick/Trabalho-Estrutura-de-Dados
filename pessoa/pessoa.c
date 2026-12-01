@@ -367,6 +367,7 @@ static int data_valida(const char *d) {
 
 int Realizar_Processo_Pessoa(lista_pessoa **p, processo **fila_pessoa, lista_pet **pets) {
     processo *aux = proximo_processo(fila_pessoa);
+    char tabela[TAM_NOME];
     pessoa np;
     consulta c;
     atualizacao a;
@@ -423,6 +424,18 @@ int Realizar_Processo_Pessoa(lista_pessoa **p, processo **fila_pessoa, lista_pet
             } else {
                 printf("[pessoa] %d registro(s) removido(s) (%s = %d)\n",
                        removidos, c.campo_filtro, c.valor_filtro);
+                ok = 1;
+            }
+        }
+    } else if (strcmp(aux->nome, "truncar") == 0) {
+        if (!interpretar_truncate(aux->descricao, tabela)) {
+            printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
+        } else if (*pets != NULL) {
+            printf("[pessoa] Tabela usada por pets cadastrados, truncate recusado.\n");
+        } else {
+            liberar_pessoa(p);
+            if (esvaziar_arquivo_binario(ARQ_PESSOA)) {
+                printf("[pessoa] Tabela esvaziada.\n");
                 ok = 1;
             }
         }
@@ -503,4 +516,3 @@ int mostrar_pessoa_por_nome(lista_pessoa **p, consulta *c) {
     liberar_arvore_pessoa(&raiz);
     return n;
 }
-

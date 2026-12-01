@@ -10,7 +10,7 @@
 /* declaracao antecipada: o tipo completo (lista_pet) esta em pet.h */
 struct lista_pet;
 
-#define ARQ_TIPO_PET "tipo_pet.bin"
+#define ARQ_TIPO_PET NOME_BANCO "/tipo_pet.bin"
 
 typedef struct tipo_pet {
     int codigo;

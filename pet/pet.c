@@ -312,6 +312,7 @@ int existe_pet_com(lista_pet **p, const char *campo, int valor) {
 int Realizar_Processo_Pet(lista_pet **p, processo **fila_pet,
                           lista_pessoa **pessoas, lista_tipo_pet **tipos) {
     processo *atual = proximo_processo(fila_pet);
+    char tabela[TAM_NOME];
     pet np;
     consulta c;
     atualizacao a;
@@ -371,6 +372,16 @@ int Realizar_Processo_Pet(lista_pet **p, processo **fila_pet,
             } else {
                 printf("[pet] %d registro(s) removido(s) (%s = %d)\n",
                        removidos, c.campo_filtro, c.valor_filtro);
+                ok = 1;
+            }
+        }
+    } else if (strcmp(atual->nome, "truncar") == 0) {
+        if (!interpretar_truncate(atual->descricao, tabela)) {
+            printf("[pet] Sintaxe invalida: %s\n", atual->descricao);
+        } else {
+            liberar_pet(p);
+            if (esvaziar_arquivo_binario(ARQ_PET)) {
+                printf("[pet] Tabela esvaziada.\n");
                 ok = 1;
             }
         }

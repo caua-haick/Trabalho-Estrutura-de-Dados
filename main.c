@@ -37,6 +37,9 @@ int main() {
     lista_tipo_pet *tipos = NULL;
     int erros = 0;
 
+    if (!criar_banco()) {
+        return 1;
+    }
     if (!ler_script(script, &fila_geral)) {
         return 1;
     }

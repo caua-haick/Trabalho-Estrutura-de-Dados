@@ -9,7 +9,7 @@
 #include "../pessoa/pessoa.h"
 #include "../tipo_pet/tipo_pet.h"
 
-#define ARQ_PET "pet.bin"
+#define ARQ_PET NOME_BANCO "/pet.bin"
 
 typedef struct pet {
     int codigo;

@@ -252,6 +252,7 @@ void liberar_tipo_pet(lista_tipo_pet **p) {
 
 int Realizar_Processo_Tipo_Pet(lista_tipo_pet **p, processo **fila_tipo_pet, lista_pet **pets) {
     processo *atual = proximo_processo(fila_tipo_pet);
+    char tabela[TAM_NOME];
     tipo_pet np;
     consulta c;
     atualizacao a;
@@ -304,6 +305,18 @@ int Realizar_Processo_Tipo_Pet(lista_tipo_pet **p, processo **fila_tipo_pet, lis
             } else {
                 printf("[tipo_pet] %d registro(s) removido(s) (%s = %d)\n",
                        removidos, c.campo_filtro, c.valor_filtro);
+                ok = 1;
+            }
+        }
+    } else if (strcmp(atual->nome, "truncar") == 0) {
+        if (!interpretar_truncate(atual->descricao, tabela)) {
+            printf("[tipo_pet] Sintaxe invalida: %s\n", atual->descricao);
+        } else if (*pets != NULL) {
+            printf("[tipo_pet] Tabela usada por pets cadastrados, truncate recusado.\n");
+        } else {
+            liberar_tipo_pet(p);
+            if (esvaziar_arquivo_binario(ARQ_TIPO_PET)) {
+                printf("[tipo_pet] Tabela esvaziada.\n");
                 ok = 1;
             }
         }
