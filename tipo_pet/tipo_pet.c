@@ -292,7 +292,15 @@ int Realizar_Processo_Tipo_Pet(lista_tipo_pet **p, processo **fila_tipo_pet, lis
     } else if (strcmp(atual->nome, "remover") == 0) {
         if (!interpretar_delete(atual->descricao, &c)) {
             printf("[tipo_pet] Sintaxe invalida: %s\n", atual->descricao);
-        } else if (strcmp(c.campo_filtro, "codigo") == 0 &&
+        }else if (!c.tem_filtro && *pets != NULL) {
+            printf("[tipo_pet] Existem pets cadastrados, remocao recusada.\n");
+        } else if (!c.tem_filtro && *p == NULL) {
+            printf("[tipo_pet] Nenhum registro, nada removido.\n");
+        } else if (!c.tem_filtro) {
+            liberar_tipo_pet(p);
+            printf("[tipo_pet] Todos os registros removidos.\n");
+            ok = 1;
+        }else if (strcmp(c.campo_filtro, "codigo") == 0 &&
                    existe_pet_com(pets, "codigo_tipo_pet", c.valor_filtro)) {
             printf("[tipo_pet] Codigo %d e usado por pets cadastrados, remocao recusada.\n", c.valor_filtro);
         } else {

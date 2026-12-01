@@ -107,7 +107,6 @@ int ler_script(char *caminho, processo **fila) {
             inicio++;
         }
 
-        /* linha vazia ou comentario (--): so ignora */
         if (inicio[0] == '\0' || strncmp(inicio, "--", 2) == 0) {
             continue;
         }
@@ -239,6 +238,8 @@ int interpretar_delete(const char *descricao, consulta *c) {
 
     c->tem_filtro = 0;
     c->tem_ordem = 0;
+    c->campo_filtro[0] = '\0';
+    c->valor_filtro = 0;
 
     sscanf(descricao, "delete from %*[a-z_] where %19[a-z_] = %d;%n",
            c->campo_filtro, &c->valor_filtro, &fim);
@@ -247,6 +248,11 @@ int interpretar_delete(const char *descricao, consulta *c) {
         return 1;
     }
 
+    fim = 0;
+    sscanf(descricao, "delete from %*[a-z_] ;%n", &fim);
+    if (fim > 0) {
+        return 1;
+    }
     return 0;
 }
 
@@ -298,16 +304,16 @@ int interpretar_truncate(const char *descricao, char *tabela) {
     return fim > 0;
 }
 
-int interpretar_drop_database(const char *descricao, char *banco) {
+int interpretar_drop_database(char *descricao, char *banco) {
     int fim = 0;
 
     banco[0] = '\0';
-
+    deixar_minusculo(descricao);
     sscanf(descricao, "drop database %19[a-z_] ;%n", banco, &fim);
     return fim > 0;
 }
 
-/* apaga tudo que esta no arquivo binario (fica com 0 bytes) */
+
 int esvaziar_arquivo_binario(const char *arquivo) {
     FILE *arq = fopen(arquivo, "wb");
 
@@ -322,7 +328,6 @@ int esvaziar_arquivo_binario(const char *arquivo) {
 int apagar_banco(lista_pessoa **pessoas, lista_pet **pets, lista_tipo_pet **tipos) {
     int ok = 1;
 
-    /* pet primeiro, pois ele referencia pessoa e tipo_pet */
     liberar_pet(pets);
     ok = esvaziar_arquivo_binario(ARQ_PET) && ok;
     liberar_pessoa(pessoas);
@@ -343,7 +348,7 @@ int Realizar_Processo_Banco(processo **fila_banco, lista_pessoa **pessoas,
     }
 
     if (strcmp(atual->nome, "drop_database") == 0) {
-        if (!interpretar_drop_database(atual->descricao, nome)) {
+        if (interpretar_drop_database(atual->descricao, nome)) {
             printf("[banco] Sintaxe invalida: %s\n", atual->descricao);
         } else if (strcmp(nome, NOME_BANCO) != 0) {
             printf("[banco] Banco %s nao existe.\n", nome);

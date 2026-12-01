@@ -362,7 +362,13 @@ int Realizar_Processo_Pet(lista_pet **p, processo **fila_pet,
     } else if (strcmp(atual->nome, "remover") == 0) {
         if (!interpretar_delete(atual->descricao, &c)) {
             printf("[pet] Sintaxe invalida: %s\n", atual->descricao);
-        } else {
+        } else if (!c.tem_filtro && *p == NULL) {
+            printf("[pet] Nenhum registro, nada removido.\n");
+        } else if (!c.tem_filtro) {
+            liberar_pet(p);
+            printf("[pet] Todos os registros removidos.\n");
+            ok = 1;
+        }else {
             removidos = remover_pet(p, c.campo_filtro, c.valor_filtro);
             if (removidos < 0) {
                 printf("[pet] Campo %s nao pode ser usado no WHERE.\n", c.campo_filtro);

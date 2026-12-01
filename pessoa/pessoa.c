@@ -411,7 +411,15 @@ int Realizar_Processo_Pessoa(lista_pessoa **p, processo **fila_pessoa, lista_pet
     } else if (strcmp(aux->nome, "remover") == 0) {
         if (!interpretar_delete(aux->descricao, &c)) {
             printf("[pessoa] Sintaxe invalida: %s\n", aux->descricao);
-        } else if (strcmp(c.campo_filtro, "codigo") == 0 &&
+        }else if (!c.tem_filtro && *pets != NULL) {
+            printf("[pessoa] Existem pets cadastrados, remocao recusada.\n");
+        } else if (!c.tem_filtro && *p == NULL) {
+            printf("[pessoa] Nenhum registro, nada removido.\n");
+        } else if (!c.tem_filtro) {
+            liberar_pessoa(p);
+            printf("[pessoa] Todos os registros removidos.\n");
+            ok = 1;
+        }else if (strcmp(c.campo_filtro, "codigo") == 0 &&
                    existe_pet_com(pets, "codigo_pessoa", c.valor_filtro)) {
             printf("[pessoa] Codigo %d possui pets cadastrados, remocao recusada.\n", c.valor_filtro);
         } else {

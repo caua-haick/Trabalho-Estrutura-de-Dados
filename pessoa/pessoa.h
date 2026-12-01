@@ -7,7 +7,6 @@
 
 #include "../processo/processo.h"
 
-/* declaracao antecipada: o tipo completo (lista_pet) esta em pet.h */
 struct lista_pet;
 
 #define ARQ_PESSOA NOME_BANCO "/pessoa.bin"

@@ -10,10 +10,8 @@
 #define TAM_LINHA 600
 #define TAM_VALOR 100
 
-/* nome do banco de dados = nome da pasta onde ficam os .bin das tres tabelas (pessoa, pet, tipo_pet) */
 #define NOME_BANCO "cadastro"
 
-/* declaracoes antecipadas: os tipos completos estao em pessoa.h, pet.h e tipo_pet.h */
 struct lista_pessoa;
 struct lista_pet;
 struct lista_tipo_pet;
@@ -46,11 +44,8 @@ int identificar_comando(const char *linha, char *operacao, char *tabela);
 
 int ler_script(char *caminho, processo **fila);
 
-/* cria a pasta do banco (NOME_BANCO) se ela ainda nao existir; devolve 1 se a pasta esta pronta */
 int criar_banco(void);
 
-/* deixa a linha em minusculas, menos o texto entre aspas simples (ex.: 'Ana Souza').
- * Assim "SELECT * FROM Pessoa;" e "select * from pessoa;" funcionam. */
 void deixar_minusculo(char *linha);
 
 
@@ -72,20 +67,20 @@ int comparar_inteiros(int a, int b);
 
 processo **fila_mais_antiga(processo **a, processo **b, processo **c, processo **d);
 
-/* TRUNCATE TABLE <tabela>;  (o ";" e obrigatorio) -> devolve 1 e preenche "tabela" se a sintaxe estiver correta */
+
 int interpretar_truncate(const char *descricao, char *tabela);
 
-/* DROP DATABASE <banco>;  (o ";" e obrigatorio) -> devolve 1 e preenche "banco" se a sintaxe estiver correta */
-int interpretar_drop_database(const char *descricao, char *banco);
 
-/* apaga tudo que esta dentro de um arquivo binario (usado pelo truncate e pelo drop database) */
+int interpretar_drop_database(char *descricao, char *banco);
+
+
 int esvaziar_arquivo_binario(const char *arquivo);
 
-/* DROP DATABASE: esvazia as tres tabelas (memoria + arquivos binarios) */
+
 int apagar_banco(struct lista_pessoa **pessoas, struct lista_pet **pets,
                  struct lista_tipo_pet **tipos);
 
-/* executa os processos da fila_banco (por enquanto, so o DROP DATABASE) */
+
 int Realizar_Processo_Banco(processo **fila_banco, struct lista_pessoa **pessoas,
                             struct lista_pet **pets, struct lista_tipo_pet **tipos);
 
