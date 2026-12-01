@@ -49,12 +49,9 @@ int ler_script(char *caminho, processo **fila);
 /* cria a pasta do banco (NOME_BANCO) se ela ainda nao existir; devolve 1 se a pasta esta pronta */
 int criar_banco(void);
 
-/* padroniza a linha: palavras reservadas em MAIUSCULAS, nomes de tabela/coluna em minusculas,
- * e o texto entre aspas simples fica como esta. Assim "select * FROM Pessoa;" funciona. */
-void normalizar_comando(char *linha);
-
-/* corta a linha no primeiro "--" fora de aspas (comentario estilo SQL) e remove espacos do fim */
-void remover_comentario(char *linha);
+/* deixa a linha em minusculas, menos o texto entre aspas simples (ex.: 'Ana Souza').
+ * Assim "SELECT * FROM Pessoa;" e "select * from pessoa;" funcionam. */
+void deixar_minusculo(char *linha);
 
 
 processo *proximo_processo(processo **fila);

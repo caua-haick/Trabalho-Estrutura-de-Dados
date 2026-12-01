@@ -46,8 +46,8 @@ int interpretar_insert_pessoa(const char *descricao, pessoa *p) {
 
     fim = 0;
     sscanf(descricao,
-           "INSERT INTO pessoa (codigo, nome, nascimento) "
-           "VALUES (%d, '%49[^']', '%10[^']');%n",
+           "insert into pessoa (codigo, nome, nascimento) "
+           "values (%d, '%49[^']', '%10[^']');%n",
            &p->codigo, p->nome, p->nascimento, &fim);
     if (fim > 0) {
         return 1;
@@ -55,8 +55,8 @@ int interpretar_insert_pessoa(const char *descricao, pessoa *p) {
 
     fim = 0;
     sscanf(descricao,
-           "INSERT INTO pessoa (codigo, nome, fone, nascimento) "
-           "VALUES (%d, '%49[^']', '%19[^']', '%10[^']');%n",
+           "insert into pessoa (codigo, nome, fone, nascimento) "
+           "values (%d, '%49[^']', '%19[^']', '%10[^']');%n",
            &p->codigo, p->nome, p->fone, p->nascimento, &fim);
     if (fim > 0) {
         return 1;
@@ -64,8 +64,8 @@ int interpretar_insert_pessoa(const char *descricao, pessoa *p) {
 
     fim = 0;
     sscanf(descricao,
-           "INSERT INTO pessoa (codigo, nome, endereco, nascimento) "
-           "VALUES (%d, '%49[^']', '%99[^']', '%10[^']');%n",
+           "insert into pessoa (codigo, nome, endereco, nascimento) "
+           "values (%d, '%49[^']', '%99[^']', '%10[^']');%n",
            &p->codigo, p->nome, p->endereco, p->nascimento, &fim);
     if (fim > 0) {
         return 1;
@@ -73,8 +73,8 @@ int interpretar_insert_pessoa(const char *descricao, pessoa *p) {
 
     fim = 0;
     sscanf(descricao,
-           "INSERT INTO pessoa (codigo, nome, fone, endereco, nascimento) "
-           "VALUES (%d, '%49[^']', '%19[^']', '%99[^']', '%10[^']');%n",
+           "insert into pessoa (codigo, nome, fone, endereco, nascimento) "
+           "values (%d, '%49[^']', '%19[^']', '%99[^']', '%10[^']');%n",
            &p->codigo, p->nome, p->fone, p->endereco, p->nascimento, &fim);
     if (fim > 0) {
         return 1;
@@ -91,7 +91,7 @@ int interpretar_update_pessoa(const char *descricao, atualizacao *a) {
     a->valor_texto[0] = '\0';
 
     fim = 0;
-    sscanf(descricao, "UPDATE pessoa SET nome = '%49[^']' WHERE codigo = %d;%n",
+    sscanf(descricao, "update pessoa set nome = '%49[^']' where codigo = %d;%n",
            a->valor_texto, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "nome");
@@ -99,7 +99,7 @@ int interpretar_update_pessoa(const char *descricao, atualizacao *a) {
     }
 
     fim = 0;
-    sscanf(descricao, "UPDATE pessoa SET fone = '%19[^']' WHERE codigo = %d;%n",
+    sscanf(descricao, "update pessoa set fone = '%19[^']' where codigo = %d;%n",
            a->valor_texto, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "fone");
@@ -107,7 +107,7 @@ int interpretar_update_pessoa(const char *descricao, atualizacao *a) {
     }
 
     fim = 0;
-    sscanf(descricao, "UPDATE pessoa SET endereco = '%99[^']' WHERE codigo = %d;%n",
+    sscanf(descricao, "update pessoa set endereco = '%99[^']' where codigo = %d;%n",
            a->valor_texto, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "endereco");
@@ -115,7 +115,7 @@ int interpretar_update_pessoa(const char *descricao, atualizacao *a) {
     }
 
     fim = 0;
-    sscanf(descricao, "UPDATE pessoa SET nascimento = '%10[^']' WHERE codigo = %d;%n",
+    sscanf(descricao, "update pessoa set nascimento = '%10[^']' where codigo = %d;%n",
            a->valor_texto, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "nascimento");

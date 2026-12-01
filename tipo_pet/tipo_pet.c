@@ -39,7 +39,7 @@ int interpretar_insert_tipo_pet(const char *descricao, tipo_pet *t) {
     int fim = 0;
 
     sscanf(descricao,
-           "INSERT INTO tipo_pet (codigo, nome) VALUES (%d, '%49[^']');%n",
+           "insert into tipo_pet (codigo, nome) values (%d, '%49[^']');%n",
            &t->codigo, t->nome, &fim);
 
     return fim > 0;
@@ -52,7 +52,7 @@ int interpretar_update_tipo_pet(const char *descricao, atualizacao *a) {
     a->valor_int = 0;
     a->valor_texto[0] = '\0';
 
-    sscanf(descricao, "UPDATE tipo_pet SET nome = '%49[^']' WHERE codigo = %d;%n",
+    sscanf(descricao, "update tipo_pet set nome = '%49[^']' where codigo = %d;%n",
            a->valor_texto, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "nome");

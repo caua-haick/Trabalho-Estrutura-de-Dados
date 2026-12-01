@@ -37,8 +37,8 @@ int interpretar_insert_pet(const char *descricao, pet *p) {
     int fim = 0;
 
     sscanf(descricao,
-           "INSERT INTO pet (codigo, codigo_pessoa, nome, codigo_tipo_pet) "
-           "VALUES (%d, %d, '%49[^']', %d);%n",
+           "insert into pet (codigo, codigo_pessoa, nome, codigo_tipo_pet) "
+           "values (%d, %d, '%49[^']', %d);%n",
            &p->codigo, &p->codigo_pessoa, p->nome, &p->codigo_tipo_pet, &fim);
 
     return fim > 0;
@@ -51,7 +51,7 @@ int interpretar_update_pet(const char *descricao, atualizacao *a) {
     a->valor_texto[0] = '\0';
 
     fim = 0;
-    sscanf(descricao, "UPDATE pet SET nome = '%49[^']' WHERE codigo = %d;%n",
+    sscanf(descricao, "update pet set nome = '%49[^']' where codigo = %d;%n",
            a->valor_texto, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "nome");
@@ -59,7 +59,7 @@ int interpretar_update_pet(const char *descricao, atualizacao *a) {
     }
 
     fim = 0;
-    sscanf(descricao, "UPDATE pet SET codigo_pessoa = %d WHERE codigo = %d;%n",
+    sscanf(descricao, "update pet set codigo_pessoa = %d where codigo = %d;%n",
            &a->valor_int, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "codigo_pessoa");
@@ -67,7 +67,7 @@ int interpretar_update_pet(const char *descricao, atualizacao *a) {
     }
 
     fim = 0;
-    sscanf(descricao, "UPDATE pet SET codigo_tipo_pet = %d WHERE codigo = %d;%n",
+    sscanf(descricao, "update pet set codigo_tipo_pet = %d where codigo = %d;%n",
            &a->valor_int, &a->codigo, &fim);
     if (fim > 0) {
         strcpy(a->campo, "codigo_tipo_pet");

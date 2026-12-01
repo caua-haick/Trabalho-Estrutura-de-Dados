@@ -1,3 +1,3 @@
-C:/Users/caua2/CLionProjects/Trabalho Estrutura de Dados/cmake-build-debug/CMakeFiles/TesteTrabalho.dir
-C:/Users/caua2/CLionProjects/Trabalho Estrutura de Dados/cmake-build-debug/CMakeFiles/edit_cache.dir
-C:/Users/caua2/CLionProjects/Trabalho Estrutura de Dados/cmake-build-debug/CMakeFiles/rebuild_cache.dir
+C:/Users/Kaio Marcos/CLionProjects/Trabalho-ED-Pronto/cmake-build-debug/CMakeFiles/TesteTrabalho.dir
+C:/Users/Kaio Marcos/CLionProjects/Trabalho-ED-Pronto/cmake-build-debug/CMakeFiles/edit_cache.dir
+C:/Users/Kaio Marcos/CLionProjects/Trabalho-ED-Pronto/cmake-build-debug/CMakeFiles/rebuild_cache.dir

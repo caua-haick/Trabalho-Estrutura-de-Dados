@@ -45,67 +45,16 @@ void inserir_processo(processo **inicio, char *nome, char *descricao, int ordem)
     }
 }
 
-/* Padroniza a linha para o formato que os interpretadores esperam:
- * - palavras reservadas (insert, select, from...) -> MAIUSCULAS
- * - nomes de tabela e de coluna                    -> minusculas
- * - o que esta entre aspas simples ('Ana Souza')   -> nao e alterado */
-void normalizar_comando(char *linha) {
-    static const char *reservadas[] = {
-        "insert", "into", "values", "select", "from", "where", "order", "by",
-        "update", "set", "delete", "truncate", "table", "drop", "database"
-    };
-    int qtd = (int) (sizeof(reservadas) / sizeof(reservadas[0]));
+void deixar_minusculo(char *linha) {
     int dentro_aspas = 0;
-    int i = 0;
-    int ini;
-    int k;
-    int r;
-    char palavra[TAM_NOME * 2];
 
-    while (linha[i] != '\0') {
+    for (int i = 0; linha[i] != '\0'; i++) {
         if (linha[i] == '\'') {
             dentro_aspas = !dentro_aspas;
-            i++;
-        } else if (dentro_aspas || !(isalpha((unsigned char) linha[i]) || linha[i] == '_')) {
-            i++;
-        } else {
-            /* le uma palavra inteira, deixando tudo em minusculas */
-            ini = i;
-            while (isalnum((unsigned char) linha[i]) || linha[i] == '_') {
-                linha[i] = (char) tolower((unsigned char) linha[i]);
-                i++;
-            }
-
-            /* se for palavra reservada, passa para maiusculas */
-            if (i - ini < (int) sizeof(palavra)) {
-                memcpy(palavra, linha + ini, i - ini);
-                palavra[i - ini] = '\0';
-                for (r = 0; r < qtd; r++) {
-                    if (strcmp(palavra, reservadas[r]) == 0) {
-                        for (k = ini; k < i; k++) {
-                            linha[k] = (char) toupper((unsigned char) linha[k]);
-                        }
-                        break;
-                    }
-                }
-            }
+        } else if (!dentro_aspas) {
+            linha[i] = tolower((unsigned char) linha[i]);
         }
     }
-}
-
-/* a partir de pos so pode ter espacos, o ';' (obrigatorio) e mais espacos ate o fim */
-static int fim_do_comando(const char *s, int pos) {
-    while (isspace((unsigned char) s[pos])) {
-        pos++;
-    }
-    if (s[pos] != ';') {
-        return 0;
-    }
-    pos++;
-    while (isspace((unsigned char) s[pos])) {
-        pos++;
-    }
-    return s[pos] == '\0';
 }
 
 int criar_banco(void) {
@@ -116,38 +65,18 @@ int criar_banco(void) {
     return 0;
 }
 
-void remover_comentario(char *linha) {
-    int dentro_aspas = 0;
-    int i;
-    int tam;
-
-    for (i = 0; linha[i] != '\0'; i++) {
-        if (linha[i] == '\'') {
-            dentro_aspas = !dentro_aspas;
-        } else if (!dentro_aspas && linha[i] == '-' && linha[i + 1] == '-') {
-            linha[i] = '\0';
-            break;
-        }
-    }
-
-    tam = (int) strlen(linha);
-    while (tam > 0 && isspace((unsigned char) linha[tam - 1])) {
-        linha[--tam] = '\0';
-    }
-}
-
 int identificar_comando(const char *linha, char *operacao, char *tabela) {
-    if (sscanf(linha, "INSERT INTO %19[a-z_]", tabela) == 1) {
+    if (sscanf(linha, "insert into %19[a-z_]", tabela) == 1) {
         strcpy(operacao, "inserir");
-    } else if (sscanf(linha, "SELECT * FROM %19[a-z_]", tabela) == 1) {
+    } else if (sscanf(linha, "select * from %19[a-z_]", tabela) == 1) {
         strcpy(operacao, "mostrar");
-    } else if (sscanf(linha, "UPDATE %19[a-z_]", tabela) == 1) {
+    } else if (sscanf(linha, "update %19[a-z_]", tabela) == 1) {
         strcpy(operacao, "atualizar");
-    } else if (sscanf(linha, "DELETE FROM %19[a-z_]", tabela) == 1) {
+    } else if (sscanf(linha, "delete from %19[a-z_]", tabela) == 1) {
         strcpy(operacao, "remover");
-    } else if (sscanf(linha, "TRUNCATE TABLE %19[a-z_]", tabela) == 1) {
+    } else if (sscanf(linha, "truncate table %19[a-z_]", tabela) == 1) {
         strcpy(operacao, "truncar");
-    } else if (sscanf(linha, "DROP DATABASE %19[a-z_]", tabela) == 1) {
+    } else if (sscanf(linha, "drop database %19[a-z_]", tabela) == 1) {
         /* aqui "tabela" guarda o nome do banco */
         strcpy(operacao, "drop_database");
     } else {
@@ -161,6 +90,7 @@ int ler_script(char *caminho, processo **fila) {
     char linha[TAM_LINHA];
     char nome_processo[TAM_NOME];
     char tabela[TAM_NOME];
+    char *inicio;
     int numero_linha = 0;
 
     if (!arq) {
@@ -171,15 +101,21 @@ int ler_script(char *caminho, processo **fila) {
     while (fgets(linha, TAM_LINHA, arq) != NULL) {
         numero_linha++;
         linha[strcspn(linha, "\r\n")] = '\0';
-        remover_comentario(linha);
-        normalizar_comando(linha);
 
-        if (linha[0] == '\0') {
+        inicio = linha;
+        while (*inicio == ' ' || *inicio == '\t') {
+            inicio++;
+        }
+
+        /* linha vazia ou comentario (--): so ignora */
+        if (inicio[0] == '\0' || strncmp(inicio, "--", 2) == 0) {
             continue;
         }
 
-        if (identificar_comando(linha, nome_processo, tabela)) {
-            inserir_processo(fila, nome_processo, linha, numero_linha);
+        deixar_minusculo(inicio);
+
+        if (identificar_comando(inicio, nome_processo, tabela)) {
+            inserir_processo(fila, nome_processo, inicio, numero_linha);
         } else {
             printf("Aviso: comando nao reconhecido na linha %d\n", numero_linha);
         }
@@ -248,7 +184,7 @@ int interpretar_select(const char *descricao, consulta *c) {
     c->tem_ordem = 0;
 
     fim = 0;
-    sscanf(descricao, "SELECT * FROM %*[a-z_] %19[a-z_] = %d ORDER BY %19[a-z_];%n",
+    sscanf(descricao, "select * from %*[a-z_] %19[a-z_] = %d order by %19[a-z_];%n",
            c->campo_filtro, &c->valor_filtro, c->campo_ordem, &fim);
     if (fim > 0) {
         c->tem_filtro = 1;
@@ -257,7 +193,7 @@ int interpretar_select(const char *descricao, consulta *c) {
     }
 
     fim = 0;
-    sscanf(descricao, "SELECT * FROM %*[a-z_] %19[a-z_] = %d;%n",
+    sscanf(descricao, "select * from %*[a-z_] %19[a-z_] = %d;%n",
            c->campo_filtro, &c->valor_filtro, &fim);
     if (fim > 0) {
         c->tem_filtro = 1;
@@ -265,7 +201,7 @@ int interpretar_select(const char *descricao, consulta *c) {
     }
 
     fim = 0;
-    sscanf(descricao, "SELECT * FROM %*[a-z_] ORDER BY %19[a-z_];%n",
+    sscanf(descricao, "select * from %*[a-z_] order by %19[a-z_];%n",
            c->campo_ordem, &fim);
     if (fim > 0) {
         c->tem_ordem = 1;
@@ -273,13 +209,13 @@ int interpretar_select(const char *descricao, consulta *c) {
     }
 
     fim = 0;
-    sscanf(descricao, "SELECT * FROM %*[a-z_];%n", &fim);
+    sscanf(descricao, "select * from %*[a-z_];%n", &fim);
     if (fim > 0) {
         return 1;
     }
 
     fim = 0;
-    sscanf(descricao, "SELECT * FROM %*[a-z_] WHERE %19[a-z_] = %d ORDER BY %19[a-z_];%n",
+    sscanf(descricao, "select * from %*[a-z_] where %19[a-z_] = %d order by %19[a-z_];%n",
            c->campo_filtro, &c->valor_filtro, c->campo_ordem, &fim);
     if (fim > 0) {
         c->tem_filtro = 1;
@@ -288,7 +224,7 @@ int interpretar_select(const char *descricao, consulta *c) {
     }
 
     fim = 0;
-    sscanf(descricao, "SELECT * FROM %*[a-z_] WHERE %19[a-z_] = %d;%n",
+    sscanf(descricao, "select * from %*[a-z_] where %19[a-z_] = %d;%n",
            c->campo_filtro, &c->valor_filtro, &fim);
     if (fim > 0) {
         c->tem_filtro = 1;
@@ -304,7 +240,7 @@ int interpretar_delete(const char *descricao, consulta *c) {
     c->tem_filtro = 0;
     c->tem_ordem = 0;
 
-    sscanf(descricao, "DELETE FROM %*[a-z_] WHERE %19[a-z_] = %d;%n",
+    sscanf(descricao, "delete from %*[a-z_] where %19[a-z_] = %d;%n",
            c->campo_filtro, &c->valor_filtro, &fim);
     if (fim > 0) {
         c->tem_filtro = 1;
@@ -358,11 +294,8 @@ int interpretar_truncate(const char *descricao, char *tabela) {
 
     tabela[0] = '\0';
 
-    sscanf(descricao, "TRUNCATE TABLE %19[a-z_] %n", tabela, &fim);
-    if (fim == 0) {
-        return 0;
-    }
-    return fim_do_comando(descricao, fim);
+    sscanf(descricao, "truncate table %19[a-z_] ;%n", tabela, &fim);
+    return fim > 0;
 }
 
 int interpretar_drop_database(const char *descricao, char *banco) {
@@ -370,11 +303,8 @@ int interpretar_drop_database(const char *descricao, char *banco) {
 
     banco[0] = '\0';
 
-    sscanf(descricao, "DROP DATABASE %19[a-z_] %n", banco, &fim);
-    if (fim == 0) {
-        return 0;
-    }
-    return fim_do_comando(descricao, fim);
+    sscanf(descricao, "drop database %19[a-z_] ;%n", banco, &fim);
+    return fim > 0;
 }
 
 /* apaga tudo que esta no arquivo binario (fica com 0 bytes) */
